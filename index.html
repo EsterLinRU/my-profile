@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Ester | Discord ID-карта · Сакура HUD</title>
+    
+    <!-- МЕТА-ТЕГИ ДЛЯ КРАСИВОГО ПРЕВЬЮ В DISCORD -->
+    <meta property="og:title" content="! Ester | Discord ID-карта">
+    <meta property="og:description" content="Мягкий HUD-профиль с сакурой, атмосферной музыкой и полным погружением. Полупрозрачный интерфейс, лепестки сакуры, тёмная эстетика.">
+    <meta property="og:image" content="https://i.pinimg.com/736x/4b/e3/4e/4be34e8ddbf413c9e0493335e0d59e0c.jpg">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://ester-profile.github.io/my-profile/">
+    <meta name="theme-color" content="#d97a9c">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #1a0f18;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Poppins', 'Noto Sans JP', 'Yu Gothic', system-ui, -apple-system, 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+            padding: 30px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .pearl-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: linear-gradient(0deg, 
+                #4a2538 0%,
+                #7a3e5c 25%,
+                #b06786 50%,
+                #e7bbc9 75%,
+                #fff0f4 100%);
+            background-attachment: fixed;
+        }
+
+        .pearl-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at 30% 40%, rgba(255,220,230,0.15) 0%, rgba(255,200,210,0.05) 60%, transparent 90%);
+            pointer-events: none;
+        }
+
+        .sakura-petals-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .petal {
+            position: absolute;
+            top: -20px;
+            background: radial-gradient(circle, #ffb7c5, #ff8da1);
+            clip-path: path('M9,0 C11,4 14,8 14,12 C14,16 11,18 9,18 C7,18 4,16 4,12 C4,8 7,4 9,0Z');
+            opacity: 0.7;
+            filter: blur(0.3px);
+            box-shadow: 0 0 3px rgba(255,160,170,0.4);
+            animation: fallDiagonal linear infinite;
+        }
+
+        .petal.small { width: 8px; height: 8px; opacity: 0.55; }
+        .petal.medium { width: 12px; height: 12px; }
+        .petal.large { width: 17px; height: 17px; opacity: 0.65; }
+
+        @keyframes fallDiagonal {
+            0% {
+                transform: translate(0, -20px) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.5; }
+            100% {
+                transform: translate(calc(-100vw - 50px), calc(100vh + 50px)) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .discord-card {
+            max-width: 960px;
+            width: 100%;
+            background: rgba(35, 22, 32, 0.35);
+            backdrop-filter: blur(12px);
+            border-radius: 48px;
+            border: 1px solid rgba(255, 170, 190, 0.7);
+            outline: 1px solid rgba(255, 200, 210, 0.3);
+            outline-offset: 2px;
+            box-shadow: 0 0 0 1px rgba(255, 140, 160, 0.4), 0 20px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            transition: transform 0.25s ease, box-shadow 0.3s, border-color 0.2s;
+            position: relative;
+            z-index: 2;
+        }
+
+        .discord-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 48px;
+            pointer-events: none;
+            box-shadow: inset 0 0 20px rgba(255, 180, 200, 0.2);
+        }
+
+        @media (min-width: 1000px) {
+            .discord-card {
+                max-width: 960px;
+            }
+        }
+
+        .discord-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 0 0 1px rgba(255, 160, 180, 0.6), 0 30px 50px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 190, 210, 0.9);
+            background: rgba(35, 22, 32, 0.4);
+        }
+
+        .banner {
+            height: 150px;
+            background: linear-gradient(135deg, rgba(217,122,156,0.6), rgba(161,85,119,0.6));
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" fill="none"><path d="M0 120 L300 80 L600 130 L900 70 L1200 110 L1200 200 L0 200 Z" fill="rgba(255,210,220,0.25)"/><circle cx="950" cy="40" r="14" fill="rgba(255,190,200,0.3)"/><circle cx="250" cy="30" r="20" fill="rgba(255,180,190,0.3)"/></svg>');
+            background-size: cover;
+            background-blend-mode: overlay;
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            margin: -56px auto 10px auto;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, rgba(255,183,197,0.9), rgba(255,158,181,0.9));
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            transition: transform 0.2s;
+        }
+        .avatar-wrapper:hover { transform: scale(1.02); }
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-info {
+            text-align: center;
+            margin-top: 8px;
+            padding: 0 20px;
+        }
+        
+        .name {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Segoe UI', 'UnifrakturMaguntia', 'Old London', 'Courier New', 'Georgia', serif;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, #f0d0e0, #d9a6c0, #b87a9a);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 8px rgba(200, 100, 130, 0.3);
+        }
+        
+        .discord-tag {
+            font-size: 0.85rem;
+            background: rgba(0,0,0,0.6);
+            padding: 4px 16px;
+            border-radius: 40px;
+            color: #ffdfea;
+            display: inline-block;
+            margin-top: 8px;
+            backdrop-filter: blur(4px);
+            border: 0.5px solid rgba(255,160,170,0.5);
+            font-family: monospace;
+            letter-spacing: 0.5px;
+        }
+        
+        /* НОВАЯ ССЫЛКА НА DISCORD АККАУНТ ПОД USERNAME */
+        .discord-link {
+            margin-top: 12px;
+            display: inline-block;
+        }
+        .discord-id-link {
+            background: rgba(88, 46, 68, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 6px 18px;
+            border-radius: 40px;
+            text-decoration: none;
+            color: #c7a5b8;
+            font-size: 0.7rem;
+            font-family: monospace;
+            letter-spacing: 0.5px;
+            transition: all 0.2s;
+            border: 0.5px solid rgba(255, 160, 170, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .discord-id-link:hover {
+            background: rgba(120, 70, 95, 0.8);
+            color: #ffdfea;
+            border-color: #ffb7c5;
+            transform: scale(1.02);
+        }
+        .discord-id-link::before {
+            content: "💠";
+            font-size: 0.8rem;
+        }
+
+        .badge-section {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 14px 0 8px;
+            flex-wrap: wrap;
+        }
+        .badge {
+            background: rgba(0,0,0,0.55);
+            backdrop-filter: blur(4px);
+            padding: 5px 14px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 500;
+            color: #fff0f5;
+            border: 0.5px solid rgba(255,150,160,0.6);
+        }
+
+        .text-sections {
+            margin: 16px 24px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .text-card {
+            background: rgba(35, 22, 32, 0.6);
+            border-radius: 28px;
+            padding: 16px 20px;
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 150, 170, 0.45);
+            transition: all 0.2s;
+        }
+        .text-card:hover {
+            background: rgba(45, 30, 40, 0.7);
+            border-color: rgba(255, 170, 180, 0.65);
+        }
+        .text-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #FFD9E6;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid #ffa5bb;
+            padding-left: 12px;
+        }
+        .text-content {
+            color: #f7e6ed;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            word-break: break-word;
+            white-space: pre-wrap;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 8px;
+            scrollbar-width: thin;
+            scrollbar-color: #ffa5bb #3a2a34;
+        }
+        .text-content::-webkit-scrollbar {
+            width: 5px;
+        }
+        .text-content::-webkit-scrollbar-track {
+            background: #3a2a34;
+            border-radius: 10px;
+        }
+        .text-content::-webkit-scrollbar-thumb {
+            background: #ffa5bb;
+            border-radius: 10px;
+        }
+        .char-counter {
+            font-size: 0.65rem;
+            text-align: right;
+            margin-top: 8px;
+            color: #eac0cf;
+            opacity: 0.7;
+        }
+
+        .links {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            padding: 5px 24px 18px;
+            flex-wrap: wrap;
+        }
+        .social-link {
+            background: rgba(65, 40, 55, 0.65);
+            border-radius: 34px;
+            padding: 6px 18px;
+            text-decoration: none;
+            color: #FFE4EF;
+            font-size: 0.8rem;
+            transition: 0.2s;
+            border: 0.5px solid rgba(255,140,160,0.5);
+            backdrop-filter: blur(4px);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .social-link:hover {
+            background: #b5637e80;
+            border-color: #ffaabb;
+            transform: translateY(-2px);
+        }
+
+        .music-player {
+            background: rgba(40, 26, 36, 0.65);
+            backdrop-filter: blur(12px);
+            margin: 6px 24px 22px;
+            border-radius: 48px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            border: 1px solid rgba(255,150,170,0.5);
+        }
+        .track-info { display: flex; align-items: center; gap: 12px; flex: 2; }
+        .music-icon { background: #663a50; border-radius: 40px; padding: 8px 14px; font-size: 1.2rem; }
+        .track-name { font-size: 0.9rem; font-weight: 500; color: #ffe9f0; }
+        .track-artist { font-size: 0.7rem; opacity: 0.8; color: #ffd5e2; }
+        .controls { display: flex; gap: 14px; align-items: center; }
+        .play-btn {
+            background: rgba(255,120,140,0.95);
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            color: #331e28;
+            transition: 0.2s;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .play-btn:hover { background: #ff8aa3; transform: scale(1.03);}
+        .volume-slider { width: 90px; accent-color: #ff8aa3; cursor: pointer; }
+        
+        .sakura-footer {
+            text-align: center;
+            margin-top: 8px;
+            margin-bottom: 12px;
+            padding: 0 24px;
+            opacity: 0.85;
+            transition: opacity 0.3s;
+        }
+        .sakura-footer img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+            filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+            animation: gentleFloat 4s ease-in-out infinite;
+        }
+        
+        .avatar-footer-banner {
+            text-align: center;
+            margin: 8px 24px 16px;
+            padding: 14px 20px;
+            background: linear-gradient(135deg, rgba(80, 45, 65, 0.55), rgba(50, 30, 45, 0.65));
+            backdrop-filter: blur(10px);
+            border-radius: 60px;
+            border: 1px solid rgba(255, 170, 180, 0.5);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .avatar-footer-banner:hover {
+            background: linear-gradient(135deg, rgba(90, 55, 75, 0.65), rgba(60, 40, 55, 0.75));
+            border-color: rgba(255, 190, 200, 0.7);
+            transform: scale(1.01);
+        }
+        .footer-avatar-img {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #ffb7c5;
+            box-shadow: 0 0 10px rgba(255, 160, 170, 0.5);
+        }
+        .footer-text {
+            font-size: 1rem;
+            color: #ffe9f0;
+            letter-spacing: 1px;
+            font-weight: 500;
+            font-style: italic;
+            text-align: center;
+        }
+        .hud-pulse {
+            width: 10px;
+            height: 10px;
+            background: #ffb7c5;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ffb7c5;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        .sakura-footer:hover {
+            opacity: 1;
+        }
+        
+        .jp-note { 
+            text-align: center; 
+            font-size: 0.65rem; 
+            padding-bottom: 20px; 
+            color: #f5d0de; 
+            letter-spacing: 1px; 
+            opacity: 0.9;
+        }
+
+        @media (max-width: 700px) {
+            .text-title { font-size: 1rem; }
+            .name { font-size: 1.5rem; }
+            .text-content { max-height: 450px; }
+            .links { gap: 12px; }
+            .social-link { padding: 5px 12px; font-size: 0.7rem; }
+            .sakura-footer img { max-width: 90%; }
+            .avatar-footer-banner { gap: 8px; padding: 12px; }
+            .footer-avatar-img { width: 38px; height: 38px; }
+            .footer-text { font-size: 0.8rem; }
+            .discord-id-link { font-size: 0.6rem; padding: 4px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="pearl-bg"></div>
+<div class="pearl-overlay"></div>
+<div class="sakura-petals-container" id="petalsContainer"></div>
+
+<main class="discord-card">
+    <div class="banner"></div>
+    <div class="avatar-wrapper">
+        <div class="avatar">
+            <img src="https://i.pinimg.com/736x/4b/e3/4e/4be34e8ddbf413c9e0493335e0d59e0c.jpg" alt="avatar ester">
+        </div>
+    </div>
+    <div class="profile-info">
+        <div class="name">! Ester</div>
+        <div class="discord-tag">@ester.lin</div>
+        
+        <!-- НОВАЯ ССЫЛКА НА DISCORD АККАУНТ (ID: 1473020726280847541) -->
+        <div class="discord-link">
+            <a href="https://discord.com/users/1473020726280847541" target="_blank" rel="noopener noreferrer" class="discord-id-link">
+                Discord ID: 1473020726280847541
+            </a>
+        </div>
+        
+        <div class="badge-section">
+            <div class="badge">🌸 さくら</div>
+            <div class="badge">🦇 готика</div>
+            <div class="badge">⚔️ средневековье</div>
+        </div>
+    </div>
+
+    <div class="text-sections">
+        <div class="text-card">
+            <div class="text-title"><span>🌸</span> О себе / 自己紹介</div>
+            <div class="text-content" id="aboutText" contenteditable="true" data-max="2000">
+Приветики всем. Добро пожаловать на мою ID-карту. Можете звать меня Эстер — это мой псевдоним. Мне 24 года, и последние несколько лет я живу в одном из великолепных городов России. Какой именно — тайна.
+
+Я придерживаюсь пути наблюдателя. Смотрю на мир как на абсурдный сериал. Когда-то я и сам наломал дров, поэтому теперь ничему не удивляюсь. Ради своих я сменю регистрацию на подпольную клинику и вывезу из любого ада, но по пути буду жёстко подкалывать. Доброта — это когда тебя любят не благодаря твоему чёрному юмору, а несмотря на него.
+
+Если вы попали в мой ближний круг (а попасть туда непросто), вы увидите совсем другую сторону. Я стану невероятно добрым и заботливым. Буду помнить, какой кофе вы пьёте, когда у вас день рождения, и приеду в три часа ночи без лишних вопросов. Ради своих я не остановлюсь ни перед чем. Если кому-то грозит опасность — моральные рамки исчезают. Я пойду по головам, обману, испачкаю руки. А когда всё закончится, меня не нужно благодарить. Я просто отойду к стенке, закурю и буду молча смотреть.
+
+Моя любимая цитата, которую отец вбил в меня своим воспитанием: «Как можешь ты определить, что такое безжалостность, пока не измеришь глубину как жестокости, так и доброты?» (Фрэнк Герберт)
+            </div>
+            <div class="char-counter"><span id="aboutCounter">0</span> / 2000 символов</div>
+        </div>
+
+        <div class="text-card">
+            <div class="text-title"><span>⚔️</span> Хобби и увлечения / 趣味</div>
+            <div class="text-content" id="hobbyText" contenteditable="true" data-max="4500">
+【 Активные увлечения 】
+
+⚔️ Средневековье и фехтование: Три направления, которые возвращают меня в эпоху, где цена слова измерялась сталью и честью.
+
+ИСБ — полноконтактные бои в доспехах на незаточенном оружии. Там бьют по-настоящему и в полную силу. Синяки здесь не травма, а статистика.
+HEMA — фехтование по историческим трактатам. Шахматы на скорости удара, где техника и холодный расчёт решают больше, чем грубая сила.
+РИД — ролевые игры живого действия. Несколько дней в шатре у костра, в мире, который мы строим сами. Полное погружение в эпоху без прикрас.
+
+🏕️ Экстремальный кемпинг: Лучший способ перезагрузить мозг, оставить цивилизацию где-то за горизонтом. Даёт почувствовать себя в пост-апокалипсисе, уделяю этому примерно месяц за год.
+
+Бушкрафт — искусство жить в дикой природе с минимумом снаряжения. Только ты, нож, топор и навыки. Ночёвка в укрытии, которое сам построил, и огонь, добытый под дождём.
+Соло-кемпинг — походы в одиночку без связи и людей. Один рюкзак, полная тишина и ответственность только перед самим собой. В такие моменты я точно знаю: никто не придёт и не спасёт, кроме меня самого.
+
+
+【 Домашние увлечения 】
+
+📚 Чтение: Абсолютно всё — от зубодробительной современной прозы до классики, от которой веет пылью веков. Плюс стихи. Беру то, что цепляет, а не то, что модно.
+
+📓 Дневник жизни: Честные заметки о том, что происходит внутри и снаружи. Личное, но не стесняюсь об этом говорить. Это просто срез моей головы в конкретный момент.
+
+🎮 Игры: Стратегии, шутеры, MMORPG, хорроры, RPG, средневековье. Порция дофамина в соотношении с работой, без лишней философии.
+
+✍️ Рукопись: Пишу книги, стихи, заметки. Способ структурировать хаос в голове и оставаться честным с самим собой.
+
+💬 Текстовые ролевые: Сотворчество, где строишь мир и персонажа. Прокачивает писательский навык и понимание чужой психологии.
+
+💻 Программирование: Изучаю методично. Логика кода отрезвляет: ошибка значит, что ты проебался, а не «мир несправедлив».
+
+
+【 Бытовые увлечения 】
+
+🔪 Заточка и уход за инструментом: Ножи, топоры, любой режущий инвентарь. Держать сталь в рабочем состоянии — это ритуал и навык, который напрямую связан и с бушкрафтом, и с кухней, и с коллекционированием.
+
+🛠️ Мелкий ремонт и работа руками: Починить, подогнать, собрать. Мебель, снаряжение, что угодно. Когда ты привык полагаться на себя, hands-on skills становятся базой.
+
+🕯️ Создание уюта по-своему: Минимализм с характером. Никаких розовых подушек, но чистый, функциональный быт, где каждая вещь на своём месте. Свечи, приглушённый свет, атмосфера, которая не раздражает после долгого дня.
+
+☕ Чайные и кофейные ритуалы: Не просто «выпить кофе», а процесс. Правильная температура, посуда, сорт. Маленький островок контроля в абсурдном мире, который ты можешь устроить себе в любой момент.
+
+🧹 Порядок как дисциплина: Буквально, но привычка держать пространство чистым. Учит уважать то место, куда ты возвращаешься. Армейская привычка или личный стандарт — не важно. Чисто там, где не ссут в душу и в углы.
+            </div>
+            <div class="char-counter"><span id="hobbyCounter">0</span> / 4500 символов</div>
+        </div>
+
+        <div class="text-card">
+            <div class="text-title"><span>🎧</span> Музыкальный вкус / 音楽の好み</div>
+            <div class="text-content" id="musicText" contenteditable="true" data-max="4000">
+Слушай, мой музыкальный вкус — это не плейлист для фона в кальянной. Это звуковая карта того, что у меня в голове. Я не привязан к жанрам — я привязан к ощущениям. Трек либо попадает в настроение, либо летит мимо. Всё просто.
+
+🎤 Русский рэп и андеграунд я включаю, когда нужно заземлиться или, наоборот, провалиться глубже в собственные мысли. Скриптонит, T-Fest, ТРАВМА, ГУДРОН, Azzi — это грязная, живая улица и рефлексия без прикрас. Никакого пафоса, только честность на грани. Западный рэп — 50 Cent, Skepta, Qura — заходит под другое настроение. Там энергия, наглая уверенность старой и новой школы, ритм без лишних сантиментов. Когда нужно собраться и идти, не оглядываясь.
+
+🎧 Отдельная история — электроника, фонк и slowed-ремиксы. Это мрачная, давящая или качающая атмосфера. BRAZILIAN FUNK, ультра-замедленные версии, фонк-обработки... Звук, под который хочется либо идти до конца, либо просто раствориться в бите и отключить голову. Рядом с этим стоит альтернатива — MISSIO, Call Me Karizma, WHITE GALLOWS, HUNGRY PUNK. Треки-исповеди о внутренних демонах, боли и уязвимости. Они не стесняются быть слабыми или злыми, и за это я их и ценю.
+
+🎵 Иногда в мой плейлист залетает то, чего от меня никто не ждёт. К-рор, например. Bewhy даёт дикую энергию и чёткий рэп, TWICE и Jackie-O — контрастный, почти попсовый драйв. Люблю ломать шаблоны даже в собственных наушниках. Это работает как переключатель, когда мозгу нужна встряска.
+
+🌲 А когда душа просит не бита, а погружения — включается средневековье, фэнтези и постапокалипсис. Wardruna, Heilung, Danheim, лютневые баллады, эпичные оркестровки из The Witcher, Skyrim, Dark Souls — и мрачный индастриал пустошей. Это музыка для моих миров: для текстовых ролевых, написания книг или просто чтобы провалиться в мысли. Звучит как rust, пепел и старый пергамент одновременно. То, чего нет на карте, но что ощущается реальнее реальности.
+
+В итоге это дикий микс из русской тоски, западной дерзости, электронного мрака, неожиданной поп-культуры и полного погружения в тёмное фэнтези. Я слушаю то, что либо вбивает в асфальт, либо с него поднимает, либо уводит туда, где тишина говорит громче слов. Третьего не дано.
+            </div>
+            <div class="char-counter"><span id="musicCounter">0</span> / 4000 символов</div>
+        </div>
+    </div>
+
+    <div class="links">
+        <a href="https://steamcommunity.com/profiles/76561199851517704/" class="social-link" target="_blank" rel="noopener noreferrer">🎮 Steam</a>
+        <a href="https://www.tiktok.com/@_ester.lin_" class="social-link" target="_blank" rel="noopener noreferrer">📱 TikTok</a>
+        <a href="https://ficbook.net/authors/019e5b9c-951b-7b5f-8c73-062cfe6604a2" class="social-link" target="_blank" rel="noopener noreferrer">📖 FicBook</a>
+    </div>
+
+    <div class="music-player">
+        <div class="track-info">
+            <div class="music-icon">🌸🎐</div>
+            <div>
+                <div class="track-name">Deep Sakura · Soft Ambient</div>
+                <div class="track-artist">Ester · Healing Waves</div>
+            </div>
+        </div>
+        <div class="controls">
+            <button class="play-btn" id="playPauseBtn">▶</button>
+            <input type="range" id="volumeControl" class="volume-slider" min="0" max="1" step="0.01" value="0.3">
+        </div>
+    </div>
+    
+    <div class="sakura-footer">
+        <img src="https://i.pinimg.com/originals/8f/5e/ff/8f5effd35f1352f78a8bf83b4a2a7e0f.gif" 
+             alt="Опадающая сакура" 
+             onerror="this.src='https://media.giphy.com/media/3o7abB06u9bNzA8LC8/giphy.gif'; this.onerror=null;">
+    </div>
+    
+    <div class="avatar-footer-banner">
+        <img src="https://i.pinimg.com/736x/4b/e3/4e/4be34e8ddbf413c9e0493335e0d59e0c.jpg" 
+             alt="avatar mini" 
+             class="footer-avatar-img">
+        <div class="footer-text">
+            «Пойду травку потрогаю на улице.»
+        </div>
+        <div class="hud-pulse"></div>
+    </div>
+    
+    <div class="jp-note">🎐 極限まで柔らかい音 · 桜舞い散る 🎐</div>
+</main>
+
+<script>
+    // === ЛЕПЕСТКИ САКУРЫ ===
+    const petalsContainer = document.getElementById('petalsContainer');
+    function createPetal() {
+        const petal = document.createElement('div');
+        petal.classList.add('petal');
+        const r = Math.random();
+        if (r < 0.33) petal.classList.add('small');
+        else if (r < 0.66) petal.classList.add('medium');
+        else petal.classList.add('large');
+        petal.style.left = Math.random() * 100 + '%';
+        petal.style.top = '-20px';
+        const duration = 9 + Math.random() * 12;
+        petal.style.animationDuration = duration + 's';
+        petal.style.animationDelay = Math.random() * 12 + 's';
+        petal.style.transform = `rotate(${Math.random() * 360}deg)`;
+        petalsContainer.appendChild(petal);
+        petal.addEventListener('animationend', () => petal.remove());
+    }
+    
+    setInterval(() => {
+        const count = Math.random() > 0.7 ? 2 : 1;
+        for(let i = 0; i < count; i++) createPetal();
+    }, 2000);
+    
+    for(let i = 0; i < 10; i++) setTimeout(() => createPetal(), i * 250);
+
+    // === ТЕКСТОВЫЕ РАЗДЕЛЫ С КОНТРОЛЕМ СИМВОЛОВ ===
+    function updateCharCounter(elementId, counterId, maxLimit) {
+        const textEl = document.getElementById(elementId);
+        const counterEl = document.getElementById(counterId);
+        if (!textEl || !counterEl) return;
+        let text = textEl.innerText;
+        if (text.length > maxLimit) {
+            text = text.substring(0, maxLimit);
+            textEl.innerText = text;
+            const range = document.createRange();
+            const sel = window.getSelection();
+            range.selectNodeContents(textEl);
+            range.collapse(false);
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+        counterEl.innerText = text.length;
+    }
+
+    function attachTextLimit(elementId, counterId, maxLimit) {
+        const el = document.getElementById(elementId);
+        if (!el) return;
+        const update = () => updateCharCounter(elementId, counterId, maxLimit);
+        el.addEventListener('input', update);
+        el.addEventListener('keyup', update);
+        el.addEventListener('blur', update);
+        update();
+    }
+    attachTextLimit('aboutText', 'aboutCounter', 2000);
+    attachTextLimit('hobbyText', 'hobbyCounter', 4500);
+    attachTextLimit('musicText', 'musicCounter', 4000);
+
+    // === МУЗЫКА ===
+    let audioCtx = null;
+    let isPlaying = false;
+    let currentVolume = 0.3;
+    let masterGain = null;
+    let nextNoteTimeout = null;
+    let currentMelodyPos = 0;
+    const scale = [98.00, 110.00, 123.47, 130.81, 146.83, 164.81];
+
+    function scheduleMelody() {
+        if (!isPlaying || !audioCtx || audioCtx.state !== 'running') return;
+        const now = audioCtx.currentTime;
+        const baseFreq = scale[currentMelodyPos % scale.length];
+        const secondFreq = baseFreq * 1.498;
+        const thirdFreq = baseFreq * 0.75;
+        
+        const osc = audioCtx.createOscillator();
+        const gainNote = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = baseFreq;
+        gainNote.gain.value = 0.0;
+        
+        const osc2 = audioCtx.createOscillator();
+        const gainNote2 = audioCtx.createGain();
+        osc2.type = 'triangle';
+        osc2.frequency.value = secondFreq;
+        gainNote2.gain.value = 0.0;
+        
+        const osc3 = audioCtx.createOscillator();
+        const gainNote3 = audioCtx.createGain();
+        osc3.type = 'sine';
+        osc3.frequency.value = thirdFreq;
+        gainNote3.gain.value = 0.0;
+        
+        osc.connect(gainNote);
+        gainNote.connect(masterGain);
+        osc2.connect(gainNote2);
+        gainNote2.connect(masterGain);
+        osc3.connect(gainNote3);
+        gainNote3.connect(masterGain);
+        
+        const attackTime = 0.4;
+        const releaseTime = 3.5;
+        const maxAmp = 0.055;
+        
+        gainNote.gain.setValueAtTime(0, now);
+        gainNote.gain.linearRampToValueAtTime(maxAmp * currentVolume, now + attackTime);
+        gainNote.gain.exponentialRampToValueAtTime(0.0001, now + releaseTime);
+        
+        gainNote2.gain.setValueAtTime(0, now);
+        gainNote2.gain.linearRampToValueAtTime(maxAmp * 0.65 * currentVolume, now + attackTime + 0.1);
+        gainNote2.gain.exponentialRampToValueAtTime(0.0001, now + releaseTime + 0.3);
+        
+        gainNote3.gain.setValueAtTime(0, now);
+        gainNote3.gain.linearRampToValueAtTime(maxAmp * 0.5 * currentVolume, now + attackTime + 0.15);
+        gainNote3.gain.exponentialRampToValueAtTime(0.0001, now + releaseTime + 0.5);
+        
+        osc.start();
+        osc2.start();
+        osc3.start();
+        osc.stop(now + releaseTime + 0.5);
+        osc2.stop(now + releaseTime + 0.8);
+        osc3.stop(now + releaseTime + 1.0);
+        
+        currentMelodyPos = (currentMelodyPos + 1) % scale.length;
+        const interval = 5500 + Math.random() * 2500;
+        nextNoteTimeout = setTimeout(() => {
+            if (isPlaying && audioCtx && audioCtx.state === 'running') scheduleMelody();
+        }, interval);
+    }
+
+    function initAudio() {
+        if (audioCtx) return;
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = currentVolume;
+        
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 800;
+        filter.Q.value = 0.7;
+        
+        const delay = audioCtx.createDelay();
+        delay.delayTime.value = 0.35;
+        const delayGain = audioCtx.createGain();
+        delayGain.gain.value = 0.25;
+        
+        masterGain.connect(filter);
+        filter.connect(delay);
+        delay.connect(delayGain);
+        delayGain.connect(filter);
+        filter.connect(audioCtx.destination);
+        
+        const droneOsc = audioCtx.createOscillator();
+        const droneGain = audioCtx.createGain();
+        droneOsc.type = 'sine';
+        droneOsc.frequency.value = 65.41;
+        droneGain.gain.value = 0.012 * currentVolume;
+        droneOsc.connect(droneGain);
+        droneGain.connect(filter);
+        droneOsc.start();
+        
+        window._droneGain = droneGain;
+    }
+
+    function startMusic() {
+        if (!audioCtx) initAudio();
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume().then(() => startPlayingMelody()).catch(e => console.log);
+        } else {
+            startPlayingMelody();
+        }
+    }
+
+    function startPlayingMelody() {
+        if (isPlaying) return;
+        if (nextNoteTimeout) clearTimeout(nextNoteTimeout);
+        isPlaying = true;
+        currentMelodyPos = Math.floor(Math.random() * scale.length);
+        scheduleMelody();
+        if (window._droneGain) window._droneGain.gain.value = 0.012 * currentVolume;
+        updatePlayButton(true);
+    }
+
+    function stopMusic() {
+        if (!isPlaying) return;
+        isPlaying = false;
+        if (nextNoteTimeout) { clearTimeout(nextNoteTimeout); nextNoteTimeout = null; }
+        if (window._droneGain) window._droneGain.gain.value = 0;
+        updatePlayButton(false);
+    }
+
+    function updatePlayButton(playing) {
+        const btn = document.getElementById('playPauseBtn');
+        if (playing) { btn.innerHTML = '⏸'; btn.style.background = "#ff7a97"; } 
+        else { btn.innerHTML = '▶'; btn.style.background = "rgba(255,120,140,0.95)"; }
+    }
+
+    const playBtn = document.getElementById('playPauseBtn');
+    playBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!audioCtx) initAudio();
+        if (isPlaying) stopMusic();
+        else {
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().then(() => startMusic());
+            else startMusic();
+        }
+    });
+
+    const volumeSlider = document.getElementById('volumeControl');
+    volumeSlider.addEventListener('input', (e) => {
+        currentVolume = parseFloat(e.target.value);
+        if (masterGain) masterGain.gain.value = currentVolume;
+        if (window._droneGain && isPlaying) window._droneGain.gain.value = 0.012 * currentVolume;
+    });
+
+    function firstUserGesture() { if (!audioCtx) initAudio(); document.removeEventListener('click', firstUserGesture); document.removeEventListener('touchstart', firstUserGesture); }
+    document.addEventListener('click', firstUserGesture);
+    document.addEventListener('touchstart', firstUserGesture);
+    window.addEventListener('beforeunload', () => { if (audioCtx) audioCtx.close(); });
+    
+    const sakuraImg = document.querySelector('.sakura-footer img');
+    if (sakuraImg) {
+        sakuraImg.addEventListener('error', function() { this.src = 'https://cdn.pixabay.com/animation/2023/06/13/15/12/15-12-58-933_512.gif'; });
+    }
+</script>
+</body>
+</html>
